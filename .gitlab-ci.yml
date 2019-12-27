@@ -3,6 +3,9 @@
 
 image: python:3.6
 
+services:
+  - postgres:latest
+
 before_script:
   - python --version
   - pip install --upgrade setuptools

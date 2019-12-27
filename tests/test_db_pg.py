@@ -20,13 +20,24 @@ UPDATED_TIME = datetime.time(hour=18, minute=12)
 
 
 @pytest.fixture(scope="session")
-def pg_conn():
-    """ let docker run a generic Postgres image """
-    ec = os.system("docker run -d --rm --name=tst -p 15432:5432 postgres -c fsync=off")
-    print(f'RUN {ec}')
+def pg_env():
+    """ prepare a generic Postgres server depending on the environment (local or on gitlab CI) """
+    pkg_name = os.environ.get('CI_PROJECT_NAME')
+    if pkg_name:
+        pg_host = 'postgres'
+        pg_port = 5432
+        print(f"GITLAB CI project name: {pkg_name}")
+        print(f"GITLAB PG VARS usr={os.environ.get('POSTGRES_USER')} pwd={os.environ.get('POSTGRES_PASSWORD')}"
+              f" db={os.environ.get('POSTGRES_DB')}")
+    else:
+        # we are on a local developer machine, so let docker run a Postgres server image
+        pg_host = 'localhost'
+        pg_port = 15432
+        ec = os.system(f"docker run -d --rm --name=tst -p {pg_port}:5432 postgres -c fsync=off")
+        print(f"DOCKER RUN exit code: {ec}")
 
     # while True:
-    #     ec = os.system("pg_isready -U postgres -h localhost -p 15432 -d postgres")
+    #     ec = os.system(f"pg_isready -U postgres -h {pg_host} -p {pg_port} -d postgres")
     #     print(f"READY {ec}")
     #     if ec == 0:
     #         break
@@ -34,7 +45,7 @@ def pg_conn():
     # s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     # while True:
     #     try:
-    #         s.connect(('localhost', 15432))
+    #         s.connect((pg_host, pg_port))
     #         s.close()
     #         print(f"SOCKET CONNECTED {s}")
     #         break
@@ -43,22 +54,27 @@ def pg_conn():
     #         time.sleep(0.1)
 
     system = SystemBase('Test', ConsoleApp(),
-                        credentials=dict(User='postgres', host='localhost', port='15432', database='postgres'))
-    db = PostgresDb(system)
+                        credentials=dict(User='postgres', host=pg_host, port=str(pg_port), database='postgres'))
 
+    yield PostgresDb(system)
+
+    if not pkg_name:
+        os.system("docker stop tst")
+
+
+@pytest.fixture(scope="session")
+def pg_conn(pg_env):
+    """ wait for Postgres server is ready for to connect to it """
     retries = 36
     while retries:
-        ec = db.connect()
-        print(f"CONNECT RETRY {retries} {ec}")
+        ec = pg_env.connect()
+        print(f"POSTGRES CONNECT RETRY {retries} {ec}")
         if not ec:
             break
         time.sleep(0.3)
         retries -= 1
 
-    if retries:
-        yield db
-
-    os.system("docker stop tst")
+    yield pg_env
 
 
 table_name = 'UT_' + datetime.datetime.now().strftime('%Y%m%d_%H%M%S')

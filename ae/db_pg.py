@@ -71,7 +71,7 @@ from ae.sys_core import SystemBase      # type: ignore  # for mypy
 from ae.db_core import DbBase           # type: ignore  # for mypy
 
 
-__version__ = '0.0.1'
+__version__ = '0.0.2'
 
 
 class PostgresDb(DbBase):

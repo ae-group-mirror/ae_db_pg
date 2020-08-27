@@ -2,7 +2,6 @@
 # All changes will be deployed automatically to all the portions of this namespace package.
 image: python:3.6
 
-
 services:
   - postgres:latest
 

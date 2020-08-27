@@ -65,8 +65,8 @@ More info on the features and usage of this portion are available at
 [ReadTheDocs](https://ae.readthedocs.io/en/latest/_autosummary/ae.db_pg.html#module-ae.db_pg
 "ae_db_pg documentation").
 
-<!-- Common files version 0.0.42 deployed  version 0.0.1 (with 0.0.42)
+<!-- Common files version 0.0.60 deployed version 0.1.4 (with 0.0.60)
      to https://gitlab.com/ae-group as ae_db_pg module as well as
      to https://ae-group.gitlab.io with CI check results as well as
-     to https://pypi.org/project as ae-db-pg package.
+     to https://pypi.org/project/ae-db-pg as namespace portion ae-db-pg.
 -->

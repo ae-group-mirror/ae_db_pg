@@ -64,7 +64,7 @@ def pg_env():
 
 @pytest.fixture(scope="session")
 def pg_conn(pg_env):
-    """ wait for Postgres server is ready for to connect to it """
+    """ wait for Postgres server is ready to connect to it """
     retries = 36
     while retries:
         ec = pg_env.connect()

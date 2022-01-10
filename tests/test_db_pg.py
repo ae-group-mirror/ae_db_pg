@@ -95,7 +95,7 @@ class TestPostgresDb:
         assert not pg_conn.connect()
         assert not pg_conn.last_err_msg
 
-        pg_invalid = PostgresDb(SystemBase('Invalid', ConsoleApp(app_name='InvalidApp'), dict()))
+        pg_invalid = PostgresDb(SystemBase('Invalid', ConsoleApp(app_name='InvalidApp'), {}))
         err_msg = pg_invalid.connect()
         assert err_msg
         assert pg_invalid.last_err_msg == err_msg

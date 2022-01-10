@@ -1,6 +1,6 @@
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae V0.2.85 -->
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev_tpl_namespace_root V0.3.6 -->
-# db_pg 0.3.5
+# db_pg 0.3.6
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_db_pg/develop?logo=python)](
     https://gitlab.com/ae-group/ae_db_pg)

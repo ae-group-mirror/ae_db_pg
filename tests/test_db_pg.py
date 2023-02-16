@@ -153,10 +153,12 @@ class TestPostgresDb:
 
     def test_autocommit_in_transaction(self, pg_table):
         with pytest.raises(psycopg2.ProgrammingError):
+            # noinspection SqlNoDataSourceInspection,SqlResolve
             assert not pg_table.execute_sql(f"UPDATE {table_name} SET col_int=3 WHERE col_int=1", auto_commit=True)
 
     def test_autocommit_exec(self, pg_table):
         assert not pg_table.commit()    # needed to end transaction of previous tests
+        # noinspection SqlNoDataSourceInspection,SqlResolve
         assert not pg_table.execute_sql(f"UPDATE {table_name} SET col_int=3 WHERE col_int=1", auto_commit=True)
         assert not pg_table.select(table_name, cols=['col_int', 'col_vc', 'col_dt', 'col_ti'],
                                    where_group_order="col_int IN (:" + CHK_BIND_VAR_PREFIX + "yz)",
@@ -169,5 +171,6 @@ class TestPostgresDb:
         assert rows[0][3] == UPDATED_TIME
 
     def test_auto_rollback(self, pg_table):
+        # noinspection SqlResolve,SqlNoDataSourceInspection
         assert pg_table.execute_sql("UPDATE invalid_table_name SET col_int='invalid' WHERE col_int=1")
         assert pg_table.last_err_msg

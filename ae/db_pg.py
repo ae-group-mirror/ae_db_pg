@@ -13,7 +13,7 @@ basic usage of ae.db_pg
 
 to create an instance of the class :class:`PostgresDb` you first have to create a :class:`~ae.sys_core.SystemBase`
 instance. this can be done either programmatically by providing an application instance (of the class
-:class:`~ae.ae_console.ConsoleApp` or an inherited sub-class of it) plus any database parameters, like required
+:class:`~ae.ae_console.ConsoleApp` or an inherited subclass of it) plus any database parameters, like required
 credentials and any database configuration features/options::
 
     app = ConsoleApp()
@@ -38,7 +38,7 @@ if the connection could not be established then  :meth:`~PostgresDb.connect` is 
 the return value is an empty string then you can use all the methods provided by :class:`~ae.db_core.DbBase`, like e.g.
 :meth:`~ae.db_core.DbBase.update`::
 
-    error_message = pg_db.update('my_table`, {'my_col': 'new value'})
+    error_message = pg_db.update('my_table', {'my_col': 'new value'})
     if error_message:
         print(error_message)
         error_message = pg_db.rollback()
@@ -70,7 +70,7 @@ from ae.sys_core import SystemBase      # type: ignore  # for mypy
 from ae.db_core import DbBase           # type: ignore  # for mypy
 
 
-__version__ = '0.3.6'
+__version__ = '0.3.7'
 
 
 class PostgresDb(DbBase):

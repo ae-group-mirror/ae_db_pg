@@ -17,7 +17,7 @@ instance. this can be done either programmatically by providing an application i
 credentials and any database configuration features/options::
 
     app = ConsoleApp()
-    system = SystemBase('system-id', app, dict(User='user name', Password='password`, Dbname=...), ...)
+    system = SystemBase('system-id', app, dict(User='username', Password='password`, Dbname=...), ...)
 
 alternatively provide all system-specific info within the :ref:`ae config files<config-files>` and let
 :class:`~ae.sys_core.UsedSystems` load it::
@@ -61,7 +61,7 @@ finally after all database actions are done you can close the connection to the 
     error_message = pg_db.close()
 
 """
-from typing import Any, Dict, Optional
+from typing import Any
 
 import psycopg2                         # type: ignore  # for mypy
 # from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
@@ -70,7 +70,7 @@ from ae.sys_core import SystemBase      # type: ignore  # for mypy
 from ae.db_core import DbBase           # type: ignore  # for mypy
 
 
-__version__ = '0.3.7'
+__version__ = '0.3.8'
 
 
 class PostgresDb(DbBase):
@@ -112,26 +112,26 @@ class PostgresDb(DbBase):
             self.console_app.dpo(f"PostgresDb.connect(): connected"
                                  f" via api/server {psycopg2.apilevel}/{self.conn.server_version}"
                                  f" with encoding {self.conn.encoding} for {self}")
-        except Exception as ex:
+        except Exception as ex:             # pylint: disable=broad-exception-caught
             self.last_err_msg = f"PostgresDb-connect() error: {ex} for {self}"
         else:
             self.create_cursor()
 
         return self.last_err_msg
 
-    def execute_sql(self, sql: str, commit: bool = False, bind_vars: Optional[Dict[str, Any]] = None,
+    def execute_sql(self, sql: str, commit: bool = False, bind_vars: dict[str, Any] | None = None,
                     auto_commit: bool = False) -> str:
-        """ execute sql query or sql command.
+        """ execute SQL query or SQL command.
 
-        :param sql:             sql query or command to execute.
+        :param sql:             SQL query or command to execute.
         :param commit:          pass True to commit (after INSERT or UPDATE queries).
         :param bind_vars:       dict of bind variables (key=variable name, value=value).
         :param auto_commit:     pass True activate auto-commit-mode for this postgres session.
         :return:                last error message or empty string if no errors occurred.
 
         .. hint::
-            overwriting generic execute_sql for Postgres because if auto_commit is False then a db error
-            is invalidating the connection until it gets rolled back (optionally to a save-point).
+            need to overwrite the generic :func:`ae.db_core.execute_sql` for Postgres because if auto_commit is False
+            then a DB error is invalidating the connection until it gets rolled back (optionally to a save-point).
             unfortunately psycopg2 does not provide/implement save-points. could be done alternatively with
             execute("SAVEPOINT NonAutoCommErrRollback") but RELEASE/ROLLBACK makes it complicated (see also
             https://stackoverflow.com/questions/2370328/continuing-a-transaction-after-primary-key-violation-error)::

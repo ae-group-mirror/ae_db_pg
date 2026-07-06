@@ -1,15 +1,18 @@
-""" test ae.db_pg """
+""" test ae.db_pg - to run these tests locally on your OS, install either docker or podman-docker! """
 import datetime
 import os
+import socket
 import time
 
 import pytest
 
 import psycopg2
 
-from ae.console import ConsoleApp
 from ae.sys_core import SystemBase
 from ae.db_core import CHK_BIND_VAR_PREFIX
+from ae.console import ConsoleApp
+
+
 from ae.db_pg import PostgresDb
 
 
@@ -22,39 +25,42 @@ UPDATED_TIME = datetime.time(hour=18, minute=12)
 @pytest.fixture(scope="session")
 def pg_env():
     """ prepare a generic Postgres server depending on the environment (local or on gitlab CI) """
-    pkg_name = os.environ.get('CI_PROJECT_NAME')
+    pkg_name = os.environ.get('CI_PROJECT_NAME')    # more specific/verbose than CI_PROJECT_ID
     if pkg_name:
-        pg_host = 'postgres'
-        pg_port = 5432
+        _host = 'postgres'
+        _port = 5432
         print(f"GITLAB CI project name: {pkg_name}")
         print(f"GITLAB PG VARS usr={os.environ.get('POSTGRES_USER')} pwd={os.environ.get('POSTGRES_PASSWORD')}"
               f" db={os.environ.get('POSTGRES_DB')}")
     else:
         # we are on a local developer machine, so let docker run a Postgres server image
-        pg_host = 'localhost'
-        pg_port = 15432
-        ec = os.system(f"docker run -d --rm --name=tst -p {pg_port}:5432 postgres -c fsync=off")
-        print(f"DOCKER RUN exit code: {ec}")
+        _host = '127.0.0.1'      # podman does not work with 'localhost' (IPv6-Bug)
+        _port = 15432
+        _cmd = (f"docker run -d --rm --name=tst -p {_port}:5432"
+                " -e POSTGRES_HOST_AUTH_METHOD=trust"
+                " docker.io/library/postgres:latest"
+                " postgres -c fsync=off")
+        _ec = os.system(_cmd)
+        print(f"DOCKER RUN exit code: {_ec}; {_cmd=}")
 
-    # while True:
-    #     ec = os.system(f"pg_isready -U postgres -h {pg_host} -p {pg_port} -d postgres")
-    #     print(f"READY {ec}")
-    #     if ec == 0:
-    #         break
-    # #time.sleep(10)
-    # s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    # while True:
-    #     try:
-    #         s.connect((pg_host, pg_port))
-    #         s.close()
-    #         print(f"SOCKET CONNECTED {s}")
-    #         break
-    #     except socket.error as ex:
-    #         print(f"SOCKET FAILURE {ex}")
-    #         time.sleep(0.1)
+        time.sleep(4.5)       # give rootless cluster enough time to initialize the tables
+
+        # wait until the local Postgres server is ready
+        print("... waiting for Postgres container to accept TCP/IP connections...")
+        for _countdown in range(21):  # max-wait ~10 seconds
+            print(f" .. container wait {_countdown}")
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(0.5)
+                if sock.connect_ex((_host, _port)) == 0:
+                    print("Postgres is up and running!")
+                    break
+            time.sleep(0.5)
+
+        else:
+            raise RuntimeError("Postgres server container started, but port 15432 did not become active in time!")
 
     system = SystemBase('Test', ConsoleApp(),
-                        credentials=dict(User='postgres', host=pg_host, port=str(pg_port), database='postgres'))
+                        credentials=dict(User='postgres', host=_host, port=str(_port), database='postgres'))
 
     yield PostgresDb(system)
 

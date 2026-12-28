@@ -1,16 +1,16 @@
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae v0.3.110 -->
 <!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.namespace_root_tpls v0.3.33 -->
-# db_pg 0.3.9
+# db_pg 0.4.9
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_db_pg/develop?logo=python)](
     https://gitlab.com/ae-group/ae_db_pg)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_pg/release0.3.9?logo=python)](
-    https://gitlab.com/ae-group/ae_db_pg/-/tree/release0.3.9)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_db_pg/release0.4.9?logo=python)](
+    https://gitlab.com/ae-group/ae_db_pg/-/tree/release0.4.9)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_db_pg)](
     https://pypi.org/project/ae-db-pg/#history)
 
->ae namespace module portion db_pg: postgres database layer.
+>ae namespace module portion db_pg: Postgres database access API.
 
 [![Coverage](https://ae-group.gitlab.io/ae_db_pg/coverage.svg)](
     https://ae-group.gitlab.io/ae_db_pg/coverage/index.html)
